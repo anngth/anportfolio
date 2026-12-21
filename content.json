@@ -5,29 +5,38 @@
     "location": "Ho Chi Minh City, Vietnam",
     "positioning": "React Native and Node.js backend developer building reliable mobile apps, APIs, and maintainable product systems.",
     "summary": "I focus on clean mobile experiences, practical backend design, and codebases that stay understandable as products grow.",
-    "email": "contact@heimerng.dev",
+    "email": "me@heimerng.dev",
     "github": "https://github.com/anngth/",
     "linkedin": "https://www.linkedin.com/in/annguyenthanh/",
     "resume": "#"
   },
-  "about": [
-    "I mainly work with React Native on the client side and Node.js on the backend, connecting mobile interfaces with APIs, data flows, authentication, and product logic.",
-    "My approach is steady and detail-oriented: understand the user flow, define clear system boundaries, build the smallest durable solution, and keep the codebase easy to maintain."
-  ],
-  "projects": [
+  "showcases": [
     {
-      "name": "Mobile Product Foundation",
-      "description": "A React Native app foundation with reusable screens, API integration patterns, and maintainable navigation structure.",
-      "role": "Mobile development",
-      "stack": "React Native, TypeScript, REST APIs",
-      "year": "2025"
+      "name": "Algorithmic Flow",
+      "category": "Motion",
+      "preview": "algorithmic",
+      "description": "Dark terminal canvas with a magnetic dot grid, decoding typography, and Framer Motion transitions.",
+      "focus": "Motion & terminal UI",
+      "stack": "React, Canvas, Framer Motion",
+      "path": "/showcase/algorithmic-flow/"
     },
     {
-      "name": "Backend API Service",
-      "description": "A Node.js backend for product data, authentication flows, and structured integration with client applications.",
-      "role": "Backend development",
-      "stack": "Node.js, PostgreSQL, TypeScript",
-      "year": "2025"
+      "name": "Elastic Surface",
+      "category": "Physics",
+      "preview": "elastic",
+      "description": "Real-time spring-physics mesh and elastic typography reacting to cursor velocity and click ripples.",
+      "focus": "Physics & micro-interaction",
+      "stack": "React, TypeScript, Spring Physics",
+      "path": "/showcase/elastic-surface/"
+    },
+    {
+      "name": "Magnetic Grid",
+      "category": "Canvas",
+      "preview": "magnetic",
+      "description": "Monochrome vector grid that responds to pointer fields and morphs into typographic shapes on scroll.",
+      "focus": "Generative canvas & scroll",
+      "stack": "React, Canvas API, Tailwind CSS",
+      "path": "/showcase/magnetic-grid/"
     }
   ],
   "contact": {

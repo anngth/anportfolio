@@ -1,12 +1,13 @@
 import rawSiteContent from "../content.json";
 
-export type Project = {
+export type Showcase = {
   name: string;
+  category: string;
+  preview?: string;
   description: string;
-  role: string;
+  focus: string;
   stack: string;
-  year: string;
-  link?: string;
+  path: string;
 };
 
 export type SiteContent = {
@@ -21,8 +22,7 @@ export type SiteContent = {
     linkedin: string;
     resume: string;
   };
-  about: string[];
-  projects: Project[];
+  showcases: Showcase[];
   contact: {
     eyebrow: string;
     availability: string;
@@ -58,7 +58,9 @@ function requireEmail(
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailPattern.test(value)) {
-    throw new Error(`Invalid content: ${path}.${key} must be a valid email address.`);
+    throw new Error(
+      `Invalid content: ${path}.${key} must be a valid email address.`,
+    );
   }
 
   return value;
@@ -91,20 +93,16 @@ function requireWebUrl(
   return value;
 }
 
-function requireStringArray(
+function requireInternalPath(
   source: Record<string, unknown>,
   key: string,
   path: string,
-): string[] {
-  const value = source[key];
+): string {
+  const value = requireString(source, key, path);
 
-  if (
-    !Array.isArray(value) ||
-    value.length === 0 ||
-    value.some((item) => typeof item !== "string" || item.trim() === "")
-  ) {
+  if (!value.startsWith("/") || value.startsWith("//")) {
     throw new Error(
-      `Invalid content: ${path}.${key} must be a non-empty string array.`,
+      `Invalid content: ${path}.${key} must be an internal path starting with /.`,
     );
   }
 
@@ -125,24 +123,25 @@ function requireRecord(
   return value;
 }
 
-function parseProject(value: unknown, index: number): Project {
+function parseShowcase(value: unknown, index: number): Showcase {
   if (!isRecord(value)) {
-    throw new Error(`Invalid content: projects[${index}] must be an object.`);
+    throw new Error(`Invalid content: showcases[${index}] must be an object.`);
   }
 
-  const project: Project = {
-    name: requireString(value, "name", `projects[${index}]`),
-    description: requireString(value, "description", `projects[${index}]`),
-    role: requireString(value, "role", `projects[${index}]`),
-    stack: requireString(value, "stack", `projects[${index}]`),
-    year: requireString(value, "year", `projects[${index}]`),
+  const showcase: Showcase = {
+    name: requireString(value, "name", `showcases[${index}]`),
+    category: requireString(value, "category", `showcases[${index}]`),
+    description: requireString(value, "description", `showcases[${index}]`),
+    focus: requireString(value, "focus", `showcases[${index}]`),
+    stack: requireString(value, "stack", `showcases[${index}]`),
+    path: requireInternalPath(value, "path", `showcases[${index}]`),
   };
 
-  if (value.link !== undefined) {
-    project.link = requireWebUrl(value, "link", `projects[${index}]`);
+  if (value.preview !== undefined) {
+    showcase.preview = requireString(value, "preview", `showcases[${index}]`);
   }
 
-  return project;
+  return showcase;
 }
 
 function validateSiteContent(value: unknown): SiteContent {
@@ -152,11 +151,11 @@ function validateSiteContent(value: unknown): SiteContent {
 
   const profile = requireRecord(value, "profile", "root");
   const contact = requireRecord(value, "contact", "root");
-  const projects = value.projects;
+  const showcases = value.showcases;
 
-  if (!Array.isArray(projects) || projects.length === 0) {
+  if (!Array.isArray(showcases) || showcases.length === 0) {
     throw new Error(
-      "Invalid content: root.projects must be a non-empty array.",
+      "Invalid content: root.showcases must be a non-empty array.",
     );
   }
 
@@ -172,8 +171,7 @@ function validateSiteContent(value: unknown): SiteContent {
       linkedin: requireWebUrl(profile, "linkedin", "profile"),
       resume: requireWebUrl(profile, "resume", "profile", { allowHash: true }),
     },
-    about: requireStringArray(value, "about", "root"),
-    projects: projects.map(parseProject),
+    showcases: showcases.map(parseShowcase),
     contact: {
       eyebrow: requireString(contact, "eyebrow", "contact"),
       availability: requireString(contact, "availability", "contact"),
