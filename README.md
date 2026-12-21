@@ -1,6 +1,6 @@
 # An Portfolio
 
-Minimal personal portfolio built with React, Vite, and TypeScript.
+Minimal personal portfolio with isolated interactive showcases, built with React, Vite (Multi-Page App), and TypeScript.
 
 ## Setup
 
@@ -14,32 +14,51 @@ npm install
 npm run dev
 ```
 
-## Build
+## Build & Preview
 
 ```bash
 npm run build
+npm run preview
 ```
 
 The production output is generated in `dist/`.
 
 ## Content
 
-Edit portfolio content in:
+Edit portfolio profile, showcase metadata, and contact info in:
 
 ```txt
 content.json
 ```
 
-The JSON content is validated in:
+The JSON content is validated at build/runtime in:
 
 ```txt
 src/content.ts
 ```
 
+## Adding a New Showcase
+
+`vite.config.ts` automatically discovers every `showcase/*/index.html` entry, and the floating `ShowcaseBar` reads directly from `content.json`.
+
+1. Create `showcase/<slug>/index.html` pointing to its entry script under `src/showcases/<slug>/main.tsx`.
+2. Add a corresponding entry to the `showcases` array in `content.json`:
+   ```json
+   {
+     "name": "My Showcase",
+     "category": "Canvas",
+     "description": "One concise sentence describing the interaction.",
+     "focus": "Short focus label",
+     "stack": "React, Canvas API",
+     "path": "/showcase/<slug>/"
+   }
+   ```
+   Optional: add `"preview": "algorithmic" | "elastic" | "magnetic"` for a custom motif strip on the homepage card (otherwise a neutral Soft Sage grid motif is shown).
+
+When more than 3 showcases exist in `content.json`, the homepage automatically enables category filter pills, horizontal scroll arrows, keyboard `←`/`→` navigation, and a visible range counter (`01–03 / 06`).
+
 ## Deploy To Cloudflare Pages
 
-Build locally:
-
-```bash
-npm run build
-```
+- Build command: `npm run build`
+- Output directory: `dist`
+- Node version: `22` (pinned in `.node-version`)

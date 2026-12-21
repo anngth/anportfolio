@@ -1,0 +1,218 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Pure algorithmic dark theme */
+    --background: 0 0% 2%;
+    --foreground: 0 0% 85%;
+
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 85%;
+
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 85%;
+
+    /* Neon cyan as primary accent */
+    --primary: 180 100% 50%;
+    --primary-foreground: 0 0% 2%;
+    --primary-glow: 180 100% 60%;
+
+    /* Muted gray tones */
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 70%;
+
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 45%;
+
+    /* Neon green accent */
+    --accent: 120 100% 45%;
+    --accent-foreground: 0 0% 2%;
+    --accent-glow: 120 100% 55%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 180 100% 50%;
+
+    --radius: 0.25rem;
+
+    /* Grid element colors */
+    --grid-dim: 0 0% 18%;
+    --grid-active: 180 100% 50%;
+    --grid-ripple: 120 100% 50%;
+
+    /* Typography */
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  .dark {
+    --background: 0 0% 2%;
+    --foreground: 0 0% 85%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 85%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 85%;
+    --primary: 180 100% 50%;
+    --primary-foreground: 0 0% 2%;
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 70%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 120 100% 45%;
+    --accent-foreground: 0 0% 2%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 180 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer utilities {
+  /* Neon glow effects */
+  .glow-primary {
+    text-shadow: 
+      0 0 5px hsl(var(--primary) / 0.5),
+      0 0 20px hsl(var(--primary) / 0.3),
+      0 0 40px hsl(var(--primary) / 0.2);
+  }
+
+  .glow-accent {
+    text-shadow: 
+      0 0 5px hsl(var(--accent) / 0.5),
+      0 0 20px hsl(var(--accent) / 0.3),
+      0 0 40px hsl(var(--accent) / 0.2);
+  }
+
+  .box-glow-primary {
+    box-shadow: 
+      0 0 10px hsl(var(--primary) / 0.3),
+      0 0 30px hsl(var(--primary) / 0.2),
+      inset 0 0 20px hsl(var(--primary) / 0.1);
+  }
+
+  .box-glow-accent {
+    box-shadow: 
+      0 0 10px hsl(var(--accent) / 0.3),
+      0 0 30px hsl(var(--accent) / 0.2);
+  }
+
+  /* Terminal cursor blink */
+  .cursor-blink::after {
+    content: "█";
+    animation: blink 1s step-end infinite;
+    color: hsl(var(--primary));
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  /* Scanline effect */
+  .scanlines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      hsl(0 0% 0% / 0.03) 2px,
+      hsl(0 0% 0% / 0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Grid container */
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Content layer */
+  .content-layer {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Smooth transitions for interactive elements */
+  .interactive {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .interactive:hover {
+    color: hsl(var(--primary));
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.5);
+  }
+
+  /* ASCII art style borders */
+  .ascii-border {
+    border: 1px solid hsl(var(--border));
+    position: relative;
+  }
+
+  .ascii-border::before {
+    content: "+";
+    position: absolute;
+    top: -0.5em;
+    left: -0.5em;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .ascii-border::after {
+    content: "+";
+    position: absolute;
+    bottom: -0.5em;
+    right: -0.5em;
+    color: hsl(var(--muted-foreground));
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}
