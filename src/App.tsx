@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { siteContent } from "./content";
+import { ShowcasePreview } from "./ShowcasePreview";
 
 const primaryLinks = [
   { label: "Email", href: `mailto:${siteContent.profile.email}`, external: false },
@@ -12,71 +13,9 @@ const primaryLinks = [
 
 const ALL_CATEGORY = "All";
 
-function ShowcasePreview({ variant }: { variant?: string }) {
-  if (variant === "algorithmic") {
-    return (
-      <div
-        className="showcase-preview showcase-preview--algorithmic"
-        aria-hidden="true"
-      >
-        <span className="preview-prompt">
-          <span className="preview-accent">&gt;_</span> INIT
-        </span>
-      </div>
-    );
-  }
-
-  if (variant === "elastic") {
-    return (
-      <div
-        className="showcase-preview showcase-preview--elastic"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 240 56" preserveAspectRatio="none">
-          <path d="M0 14 Q 60 8, 120 22 T 240 16" />
-          <path d="M0 28 Q 70 16, 125 34 T 240 28" />
-          <path d="M0 42 Q 65 36, 130 46 T 240 40" />
-          <circle cx="122" cy="28" r="3" />
-        </svg>
-      </div>
-    );
-  }
-
-  if (variant === "magnetic") {
-    return (
-      <div
-        className="showcase-preview showcase-preview--magnetic"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid slice">
-          {[16, 40, 64, 88, 112, 136, 160, 184, 208, 232].map((x, i) =>
-            [14, 28, 42].map((y, j) => {
-              const angle = Math.round(
-                Math.atan2(28 - y, 120 - x) * (180 / Math.PI),
-              );
-              return (
-                <line
-                  key={`${i}-${j}`}
-                  x1={x - 5}
-                  y1={y}
-                  x2={x + 5}
-                  y2={y}
-                  transform={`rotate(${angle} ${x} ${y})`}
-                />
-              );
-            }),
-          )}
-        </svg>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="showcase-preview showcase-preview--default"
-      aria-hidden="true"
-    />
-  );
+function transitionNameFor(path: string) {
+  const slug = path.split("/").filter(Boolean).pop();
+  return slug ? `showcase-${slug}` : undefined;
 }
 
 function App() {
@@ -282,7 +221,10 @@ function App() {
                   ↗
                 </span>
               </div>
-              <ShowcasePreview variant={showcase.preview} />
+              <ShowcasePreview
+                variant={showcase.preview}
+                transitionName={transitionNameFor(showcase.path)}
+              />
               <div className="showcase-card-body">
                 <h3>{showcase.name}</h3>
                 <p>{showcase.description}</p>

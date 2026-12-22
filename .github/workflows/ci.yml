@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Verify MPA build outputs
+        run: |
+          test -f dist/index.html
+          test -f dist/showcase/algorithmic-flow/index.html
+          test -f dist/showcase/elastic-surface/index.html
+          test -f dist/showcase/magnetic-grid/index.html
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high

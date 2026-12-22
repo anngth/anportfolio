@@ -53,6 +53,8 @@ src/content.ts
      "path": "/showcase/<slug>/"
    }
    ```
+   Optional: add `"notes": [{ "title": "...", "body": "..." }]` to fill the build notes behind the `Demo` button in the `ShowcaseBar`.
+
    Optional: add `"preview": "algorithmic" | "elastic" | "magnetic"` for a custom motif strip on the homepage card (otherwise a neutral Soft Sage grid motif is shown).
 
 When more than 3 showcases exist in `content.json`, the homepage automatically enables category filter pills, horizontal scroll arrows, keyboard `←`/`→` navigation, and a visible range counter (`01–03 / 06`).
@@ -62,3 +64,6 @@ When more than 3 showcases exist in `content.json`, the homepage automatically e
 - Build command: `npm run build`
 - Output directory: `dist`
 - Node version: `22` (pinned in `.node-version`)
+- Environment variable: `SITE_URL` (for example `https://example.com`), used to build absolute `og:image` URLs for link previews. Without it the tags use root-relative paths, which some social crawlers ignore.
+
+Link preview images live in `public/og/` (`home.jpg` plus one `<slug>.jpg` per showcase, 1200 × 630).

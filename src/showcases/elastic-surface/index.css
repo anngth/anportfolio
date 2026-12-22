@@ -114,7 +114,7 @@
     overflow: hidden;
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     body {
       cursor: none;
     }
@@ -156,5 +156,41 @@
   /* Hide default cursor on interactive elements */
   .cursor-hidden {
     cursor: none !important;
+  }
+}
+
+/* Cross-page transition from the portfolio card into this showcase. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 360ms;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    height: auto;
+    object-fit: fill;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

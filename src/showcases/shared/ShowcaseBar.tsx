@@ -9,6 +9,7 @@ interface ShowcaseBarProps {
 
 export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
   const [open, setOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const isDark = tone === "dark";
 
@@ -23,13 +24,14 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
   const nextItem = showcases[(currentIndex + 1) % total];
 
   useEffect(() => {
-    if (!open) {
+    if (!open && !notesOpen) {
       return;
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        setNotesOpen(false);
       }
     };
 
@@ -39,6 +41,7 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
         !wrapperRef.current.contains(event.target as Node)
       ) {
         setOpen(false);
+        setNotesOpen(false);
       }
     };
 
@@ -48,7 +51,7 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handlePointerDown);
     };
-  }, [open]);
+  }, [open, notesOpen]);
 
   const wrapperStyle: CSSProperties = {
     position: "fixed",
@@ -167,8 +170,88 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
     cursor: "auto",
   };
 
+  const notes = currentItem.notes ?? [];
+  const mutedColor = isDark
+    ? "rgba(255, 255, 255, 0.58)"
+    : "rgba(30, 26, 20, 0.6)";
+
+  const notesPanelStyle: CSSProperties = {
+    ...popoverStyle,
+    width: "22rem",
+    maxHeight: "min(60vh, 26rem)",
+    padding: "0.9rem 1rem 1rem",
+    gap: "0.75rem",
+    whiteSpace: "normal",
+    lineHeight: 1.45,
+    color: isDark ? "rgba(255, 255, 255, 0.88)" : "rgba(30, 26, 20, 0.88)",
+  };
+
+  const demoTagStyle: CSSProperties = {
+    ...controlBaseStyle,
+    padding: "0.4rem 0.6rem",
+    border: isDark
+      ? "1px solid rgba(255, 255, 255, 0.22)"
+      : "1px solid rgba(30, 26, 20, 0.2)",
+    background: notesOpen
+      ? isDark
+        ? "rgba(255, 255, 255, 0.14)"
+        : "rgba(30, 26, 20, 0.1)"
+      : "transparent",
+    fontSize: "0.68rem",
+    fontWeight: 600,
+    letterSpacing: "0.08em",
+    textTransform: "uppercase",
+  };
+
   return (
-    <div ref={wrapperRef} style={wrapperStyle}>
+    <div ref={wrapperRef} style={wrapperStyle} data-showcase-bar>
+      {/* Inline styles cannot express media queries; hide the long label on phones. */}
+      <style>{"@media (max-width: 480px) { [data-showcase-bar] .sb-wide { display: none; } }"}</style>
+
+      {notesOpen && (
+        <div
+          id="showcase-notes"
+          role="dialog"
+          aria-label={`About ${currentItem.name}`}
+          style={notesPanelStyle}
+        >
+          <div>
+            <div style={{ fontSize: "0.95rem", fontWeight: 600 }}>
+              {currentItem.name}
+            </div>
+            <div style={{ marginTop: "0.3rem", fontSize: "0.72rem", color: mutedColor }}>
+              {currentItem.stack}
+            </div>
+          </div>
+
+          <p style={{ margin: 0, fontSize: "0.76rem", color: mutedColor }}>
+            This page is a demo. The projects, skills and contact details shown
+            in it are fictional and written for the design.
+          </p>
+
+          {notes.length > 0 && (
+            <dl style={{ margin: 0, display: "grid", gap: "0.65rem" }}>
+              {notes.map((note) => (
+                <div key={note.title}>
+                  <dt style={{ fontSize: "0.74rem", fontWeight: 600 }}>
+                    {note.title}
+                  </dt>
+                  <dd
+                    style={{
+                      margin: "0.2rem 0 0",
+                      fontSize: "0.76rem",
+                      color: mutedColor,
+                    }}
+                  >
+                    {note.body}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      )}
+
       {open && (
         <div
           role="menu"
@@ -235,10 +318,11 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
       <nav aria-label="Showcase navigation" style={pillStyle}>
         <a
           href="/"
+          aria-label="Portfolio"
           style={{ ...controlBaseStyle, fontWeight: 600 }}
         >
           <span aria-hidden="true">&larr;</span>
-          <span>Portfolio</span>
+          <span className="sb-wide">Portfolio</span>
         </a>
 
         <span aria-hidden="true" style={dividerStyle} />
@@ -257,7 +341,10 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
           style={triggerStyle}
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            setNotesOpen(false);
+            setOpen((value) => !value);
+          }}
         >
           <span>{currentItem.name}</span>
           <span style={countStyle}>
@@ -276,6 +363,24 @@ export function ShowcaseBar({ current, tone }: ShowcaseBarProps) {
         >
           &rsaquo;
         </a>
+
+        <span aria-hidden="true" style={dividerStyle} />
+
+        <button
+          type="button"
+          style={demoTagStyle}
+          aria-label="Demo: about this page"
+          aria-haspopup="dialog"
+          aria-expanded={notesOpen}
+          aria-controls="showcase-notes"
+          title="Fictional demo content. Open for build notes."
+          onClick={() => {
+            setOpen(false);
+            setNotesOpen((value) => !value);
+          }}
+        >
+          Demo
+        </button>
       </nav>
     </div>
   );

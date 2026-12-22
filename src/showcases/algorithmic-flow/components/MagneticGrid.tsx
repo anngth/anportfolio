@@ -1,4 +1,12 @@
 import { useEffect, useRef, useCallback } from "react";
+import {
+  REDUCED_MOTION_QUERY,
+  matchesMedia,
+  onMediaChange,
+  trackPointer,
+} from "../../shared/motion";
+
+const OFFSCREEN = { x: -1000, y: -1000 };
 
 interface GridElement {
   x: number;
@@ -32,7 +40,8 @@ const DAMPING = 0.92;
 export function MagneticGrid() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef = useRef<GridElement[]>([]);
-  const mouseRef = useRef({ x: -1000, y: -1000 });
+  const mouseRef = useRef({ ...OFFSCREEN });
+  const reducedMotionRef = useRef(false);
   const ripplesRef = useRef<Ripple[]>([]);
   const animationRef = useRef<number | undefined>(undefined);
 
@@ -63,7 +72,8 @@ export function MagneticGrid() {
   }, []);
 
   const updateGrid = useCallback(() => {
-    const mouse = mouseRef.current;
+    const reducedMotion = reducedMotionRef.current;
+    const mouse = reducedMotion ? OFFSCREEN : mouseRef.current;
     const ripples = ripplesRef.current;
     const now = performance.now();
 
@@ -96,10 +106,17 @@ export function MagneticGrid() {
         
         if (rDist > rippleEdge - waveWidth && rDist < rippleEdge + waveWidth) {
           const waveProgress = 1 - Math.abs(rDist - rippleEdge) / waveWidth;
-          const angle = Math.atan2(rdy, rdx);
           el.velocityAngle += (waveProgress * RIPPLE_FORCE * Math.sin(now * 0.02)) * 0.1;
           el.targetBrightness = Math.min(1, el.targetBrightness + waveProgress * 0.5);
         }
+      }
+
+      if (reducedMotion) {
+        // Static frame: jump straight to the resting state.
+        el.velocityAngle = 0;
+        el.currentAngle = el.targetAngle;
+        el.brightness = el.targetBrightness;
+        continue;
       }
 
       // Spring physics for angle
@@ -124,7 +141,7 @@ export function MagneticGrid() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     
     for (const el of gridRef.current) {
       ctx.save();
@@ -150,14 +167,14 @@ export function MagneticGrid() {
     if (document.visibilityState === "hidden") return;
     updateGrid();
     render();
-    animationRef.current = requestAnimationFrame(animate);
+    // With reduced motion a single still frame is drawn and the loop stops.
+    animationRef.current = reducedMotionRef.current
+      ? undefined
+      : requestAnimationFrame(animate);
   }, [updateGrid, render]);
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    mouseRef.current = { x: e.clientX, y: e.clientY };
-  }, []);
-
   const handleClick = useCallback((e: MouseEvent) => {
+    if (reducedMotionRef.current) return;
     ripplesRef.current.push({
       x: e.clientX,
       y: e.clientY,
@@ -171,15 +188,39 @@ export function MagneticGrid() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    // Back the canvas with device pixels so glyphs stay sharp on dense screens.
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+    canvas.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
     initGrid();
-  }, [initGrid]);
+
+    if (reducedMotionRef.current && animationRef.current === undefined) {
+      animationRef.current = requestAnimationFrame(animate);
+    }
+  }, [initGrid, animate]);
 
   useEffect(() => {
+    reducedMotionRef.current = matchesMedia(REDUCED_MOTION_QUERY);
     handleResize();
-    
-    window.addEventListener("mousemove", handleMouseMove);
+
+    const stopTracking = trackPointer(
+      (x, y) => {
+        mouseRef.current = { x, y };
+      },
+      () => {
+        mouseRef.current = { ...OFFSCREEN };
+      },
+    );
+    const stopWatchingMotion = onMediaChange(REDUCED_MOTION_QUERY, () => {
+      reducedMotionRef.current = matchesMedia(REDUCED_MOTION_QUERY);
+      ripplesRef.current = [];
+      if (animationRef.current === undefined) {
+        animationRef.current = requestAnimationFrame(animate);
+      }
+    });
     window.addEventListener("click", handleClick);
     window.addEventListener("resize", handleResize);
     
@@ -194,13 +235,14 @@ export function MagneticGrid() {
       }
     };
 
-    if (document.visibilityState !== "hidden") {
+    if (document.visibilityState !== "hidden" && animationRef.current === undefined) {
       animationRef.current = requestAnimationFrame(animate);
     }
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      stopTracking();
+      stopWatchingMotion();
       window.removeEventListener("click", handleClick);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -209,13 +251,16 @@ export function MagneticGrid() {
         animationRef.current = undefined;
       }
     };
-  }, [handleMouseMove, handleClick, handleResize, animate]);
+  }, [handleClick, handleResize, animate]);
 
   return (
     <canvas
       ref={canvasRef}
       className="fixed inset-0 z-0 pointer-events-none"
-      style={{ background: "transparent" }}
+      style={{
+        background: "transparent",
+        viewTransitionName: "showcase-algorithmic-flow",
+      }}
     />
   );
 }

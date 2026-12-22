@@ -18,7 +18,25 @@
       "description": "Dark terminal canvas with a magnetic dot grid, decoding typography, and Framer Motion transitions.",
       "focus": "Motion & terminal UI",
       "stack": "React, Canvas, Framer Motion",
-      "path": "/showcase/algorithmic-flow/"
+      "path": "/showcase/algorithmic-flow/",
+      "notes": [
+        {
+          "title": "Glyph grid",
+          "body": "One full-screen canvas places a random glyph every 28px. Each glyph rotates on a damped spring toward the pointer within 180px and shifts from grey to cyan as it gets closer."
+        },
+        {
+          "title": "Ripples",
+          "body": "A click or tap sends out a ring that kicks the rotation of every glyph it passes."
+        },
+        {
+          "title": "Text effects",
+          "body": "Headings decode from random characters on a timer, and sections fade in with Framer Motion as they scroll into view."
+        },
+        {
+          "title": "Trade-off",
+          "body": "Drawing to one canvas avoids thousands of DOM nodes, at the cost of repainting every glyph on each frame."
+        }
+      ]
     },
     {
       "name": "Elastic Surface",
@@ -27,7 +45,25 @@
       "description": "Real-time spring-physics mesh and elastic typography reacting to cursor velocity and click ripples.",
       "focus": "Physics & micro-interaction",
       "stack": "React, TypeScript, Spring Physics",
-      "path": "/showcase/elastic-surface/"
+      "path": "/showcase/elastic-surface/",
+      "notes": [
+        {
+          "title": "Spring mesh",
+          "body": "A 40 × 25 grid of points, each tied to its origin by a spring. Pointer velocity pushes nearby points away and the springs pull them back."
+        },
+        {
+          "title": "Elastic type",
+          "body": "Every letter is its own element running the same physics, so the text skews and stretches with the speed of the pointer."
+        },
+        {
+          "title": "Ripples",
+          "body": "A click or tap applies an outward impulse to the mesh, the text, and the corner labels."
+        },
+        {
+          "title": "Trade-off",
+          "body": "Pointer position lives in React state. That makes it easy to share between components, but they re-render on every move."
+        }
+      ]
     },
     {
       "name": "Magnetic Grid",
@@ -36,7 +72,25 @@
       "description": "Monochrome vector grid that responds to pointer fields and morphs into typographic shapes on scroll.",
       "focus": "Generative canvas & scroll",
       "stack": "React, Canvas API, Tailwind CSS",
-      "path": "/showcase/magnetic-grid/"
+      "path": "/showcase/magnetic-grid/",
+      "notes": [
+        {
+          "title": "Vector field",
+          "body": "Dashes every 28px rotate on a damped spring toward the pointer within 180px, brightening as it gets closer."
+        },
+        {
+          "title": "Scroll morph",
+          "body": "While the projects section is on screen, the word PROJECTS is drawn to an offscreen canvas and sampled, and the dashes nearest the letter shapes light up."
+        },
+        {
+          "title": "Pulse",
+          "body": "A click or tap sends a wave across the grid that kicks each dash as it passes."
+        },
+        {
+          "title": "Trade-off",
+          "body": "Each dash finds its nearest letter point by brute force. That is fine at this density; a denser grid would need a spatial index."
+        }
+      ]
     }
   ],
   "contact": {

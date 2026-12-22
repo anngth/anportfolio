@@ -1,5 +1,10 @@
 import rawSiteContent from "../content.json";
 
+export type ShowcaseNote = {
+  title: string;
+  body: string;
+};
+
 export type Showcase = {
   name: string;
   category: string;
@@ -8,6 +13,7 @@ export type Showcase = {
   focus: string;
   stack: string;
   path: string;
+  notes?: ShowcaseNote[];
 };
 
 export type SiteContent = {
@@ -141,10 +147,29 @@ function parseShowcase(value: unknown, index: number): Showcase {
     showcase.preview = requireString(value, "preview", `showcases[${index}]`);
   }
 
+  if (value.notes !== undefined) {
+    if (!Array.isArray(value.notes)) {
+      throw new Error(
+        `Invalid content: showcases[${index}].notes must be an array.`,
+      );
+    }
+
+    showcase.notes = value.notes.map((note: unknown, noteIndex: number) => {
+      const notePath = `showcases[${index}].notes[${noteIndex}]`;
+      if (!isRecord(note)) {
+        throw new Error(`Invalid content: ${notePath} must be an object.`);
+      }
+      return {
+        title: requireString(note, "title", notePath),
+        body: requireString(note, "body", notePath),
+      };
+    });
+  }
+
   return showcase;
 }
 
-function validateSiteContent(value: unknown): SiteContent {
+export function validateSiteContent(value: unknown): SiteContent {
   if (!isRecord(value)) {
     throw new Error("Invalid content: root must be an object.");
   }

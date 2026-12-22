@@ -1,4 +1,12 @@
 import { useEffect, useRef, useCallback } from "react";
+import {
+  REDUCED_MOTION_QUERY,
+  matchesMedia,
+  onMediaChange,
+  trackPointer,
+} from "../../shared/motion";
+
+const OFFSCREEN = { x: -1000, y: -1000 };
 
 interface GridElement {
   x: number;
@@ -28,7 +36,7 @@ interface MagneticGridProps {
 const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef = useRef<GridElement[]>([]);
-  const mouseRef = useRef({ x: -1000, y: -1000 });
+  const mouseRef = useRef({ ...OFFSCREEN });
   const wavesRef = useRef<WavePulse[]>([]);
   const animationRef = useRef<number>(0);
   const textPointsRef = useRef<{ x: number; y: number }[]>([]);
@@ -118,11 +126,19 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     resize();
     window.addEventListener("resize", resize);
 
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
-    };
+    let reducedMotion = matchesMedia(REDUCED_MOTION_QUERY);
+
+    const stopTracking = trackPointer(
+      (x, y) => {
+        mouseRef.current = { x, y };
+      },
+      () => {
+        mouseRef.current = { ...OFFSCREEN };
+      },
+    );
 
     const handleClick = (e: MouseEvent) => {
+      if (reducedMotion) return;
       wavesRef.current.push({
         x: e.clientX,
         y: e.clientY,
@@ -133,7 +149,6 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
       });
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("click", handleClick);
 
     const animate = (time: number) => {
@@ -157,9 +172,11 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
       });
 
       // Update and draw grid elements
+      const pointer = reducedMotion ? OFFSCREEN : mouseRef.current;
+
       gridRef.current.forEach((element) => {
-        const dx = mouseRef.current.x - element.x;
-        const dy = mouseRef.current.y - element.y;
+        const dx = pointer.x - element.x;
+        const dy = pointer.y - element.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         // Mouse magnetic influence
@@ -210,14 +227,21 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
           }
         }
 
-        // Spring physics for angle
-        const angleDiff = element.targetAngle - element.currentAngle;
-        element.velocity += angleDiff * 0.08;
-        element.velocity *= 0.85;
-        element.currentAngle += element.velocity;
+        if (reducedMotion) {
+          // Static frame: jump straight to the resting state.
+          element.velocity = 0;
+          element.currentAngle = element.targetAngle;
+          element.brightness = element.targetBrightness;
+        } else {
+          // Spring physics for angle
+          const angleDiff = element.targetAngle - element.currentAngle;
+          element.velocity += angleDiff * 0.08;
+          element.velocity *= 0.85;
+          element.currentAngle += element.velocity;
 
-        // Smooth brightness transition
-        element.brightness += (element.targetBrightness - element.brightness) * 0.1;
+          // Smooth brightness transition
+          element.brightness += (element.targetBrightness - element.brightness) * 0.1;
+        }
 
         // Draw dash
         ctx.save();
@@ -237,10 +261,27 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
         ctx.restore();
       });
 
-      if (document.visibilityState !== "hidden") {
+      if (!reducedMotion && document.visibilityState !== "hidden") {
         animationRef.current = requestAnimationFrame(animate);
       }
     };
+
+    const restart = () => {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = requestAnimationFrame(animate);
+    };
+
+    const stopWatchingMotion = onMediaChange(REDUCED_MOTION_QUERY, () => {
+      reducedMotion = matchesMedia(REDUCED_MOTION_QUERY);
+      wavesRef.current = [];
+      restart();
+    });
+
+    // With reduced motion there is no loop, so redraw the still frame on resize.
+    const handleResizeRedraw = () => {
+      if (reducedMotion) restart();
+    };
+    window.addEventListener("resize", handleResizeRedraw);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
@@ -260,7 +301,9 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
       cancelAnimationFrame(animationRef.current);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("resize", handleResizeRedraw);
+      stopTracking();
+      stopWatchingMotion();
       window.removeEventListener("click", handleClick);
     };
   }, [initGrid, getTextPoints, morphText, morphProgress]);
@@ -269,7 +312,10 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     <canvas
       ref={canvasRef}
       className="fixed inset-0 z-0 cursor-crosshair"
-      style={{ background: "hsl(0, 0%, 3%)" }}
+      style={{
+        background: "hsl(0, 0%, 3%)",
+        viewTransitionName: "showcase-magnetic-grid",
+      }}
     />
   );
 };

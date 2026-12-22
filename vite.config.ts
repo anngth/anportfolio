@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 function discoverShowcaseInputs(): Record<string, string> {
@@ -23,8 +23,20 @@ function discoverShowcaseInputs(): Record<string, string> {
   return inputs;
 }
 
+// Social crawlers need absolute image URLs. Set SITE_URL (for example
+// https://example.com) in the build environment; without it the tags fall back
+// to root-relative paths.
+const siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+
+function injectSiteUrl(): Plugin {
+  return {
+    name: 'inject-site-url',
+    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl),
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), injectSiteUrl()],
   build: {
     rollupOptions: {
       input: {

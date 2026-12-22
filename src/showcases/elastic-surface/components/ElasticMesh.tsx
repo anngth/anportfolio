@@ -180,7 +180,7 @@ export function ElasticMesh({ mouseX, mouseY, mouseVX, mouseVY, clickRipples }: 
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none"
-      style={{ zIndex: 0 }}
+      style={{ zIndex: 0, viewTransitionName: 'showcase-elastic-surface' }}
     />
   );
 }

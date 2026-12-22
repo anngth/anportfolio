@@ -1,5 +1,10 @@
 import { siteContent } from '../../content';
 import { ShowcaseBar } from '../shared/ShowcaseBar';
+import {
+  COARSE_POINTER_QUERY,
+  useMediaQuery,
+  usePrefersReducedMotion,
+} from '../shared/motion';
 import { useMousePhysics } from './hooks/useMousePhysics';
 import { ElasticMesh } from './components/ElasticMesh';
 import { ElasticText } from './components/ElasticText';
@@ -9,7 +14,9 @@ import { CursorGlow } from './components/CursorGlow';
 import { CustomCursor } from './components/CustomCursor';
 
 const Index = () => {
-  const { mouse, clickRipples } = useMousePhysics();
+  const reducedMotion = usePrefersReducedMotion();
+  const isTouch = useMediaQuery(COARSE_POINTER_QUERY);
+  const { mouse, clickRipples } = useMousePhysics(!reducedMotion);
   
   return (
     <div className="fixed inset-0 bg-background overflow-hidden select-none">
@@ -23,7 +30,9 @@ const Index = () => {
       />
       
       {/* Cursor glow effect */}
-      <CursorGlow mouseX={mouse.x} mouseY={mouse.y} speed={mouse.speed} />
+      {!reducedMotion && (
+        <CursorGlow mouseX={mouse.x} mouseY={mouse.y} speed={mouse.speed} />
+      )}
       
       {/* Click ripple effects */}
       <ClickRipple ripples={clickRipples} />
@@ -69,15 +78,31 @@ const Index = () => {
           radius={200}
         >
           <p className="elastic-subtext text-lg md:text-xl leading-relaxed">
-            Move your cursor to deform the surface.
-            <br />
-            Click to create ripples.
+            {reducedMotion ? (
+              <>
+                A spring-physics surface, shown at rest.
+                <br />
+                Motion is off because your system asks for reduced motion.
+              </>
+            ) : isTouch ? (
+              <>
+                Drag your finger to deform the surface.
+                <br />
+                Tap to create ripples.
+              </>
+            ) : (
+              <>
+                Move your cursor to deform the surface.
+                <br />
+                Click to create ripples.
+              </>
+            )}
           </p>
         </ElasticElement>
         
         {/* Corner elements */}
         <ElasticElement
-          className="fixed bottom-8 left-8"
+          className="fixed bottom-20 md:bottom-8 left-8"
           mouseX={mouse.x}
           mouseY={mouse.y}
           mouseVX={mouse.vx}
@@ -92,7 +117,7 @@ const Index = () => {
         </ElasticElement>
         
         <ElasticElement
-          className="fixed bottom-8 right-8"
+          className="fixed bottom-20 md:bottom-8 right-8"
           mouseX={mouse.x}
           mouseY={mouse.y}
           mouseVX={mouse.vx}
@@ -138,7 +163,9 @@ const Index = () => {
       </div>
       
       {/* Custom cursor */}
-      <CustomCursor mouseX={mouse.x} mouseY={mouse.y} speed={mouse.speed} />
+      {!reducedMotion && !isTouch && (
+        <CustomCursor mouseX={mouse.x} mouseY={mouse.y} speed={mouse.speed} />
+      )}
 
       <ShowcaseBar current="elastic-surface" tone="light" />
     </div>

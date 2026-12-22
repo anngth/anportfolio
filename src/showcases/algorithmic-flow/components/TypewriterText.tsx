@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "../../shared/motion";
 
 interface TypewriterTextProps {
   texts: string[];
@@ -19,8 +20,11 @@ export function TypewriterText({
   const [displayText, setDisplayText] = useState("");
   const [textIndex, setTextIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
+
     const currentText = texts[textIndex];
     
     const timeout = setTimeout(() => {
@@ -41,7 +45,11 @@ export function TypewriterText({
     }, isDeleting ? deletingSpeed : typingSpeed);
 
     return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, textIndex, texts, typingSpeed, deletingSpeed, pauseDuration]);
+  }, [displayText, isDeleting, textIndex, texts, typingSpeed, deletingSpeed, pauseDuration, reducedMotion]);
+
+  if (reducedMotion) {
+    return <span className={`${className} inline-block`}>{texts[0]}</span>;
+  }
 
   return (
     <span className={`${className} inline-block`}>

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { usePrefersReducedMotion } from "../../shared/motion";
 
 interface DecodingTextProps {
   text: string;
@@ -20,9 +21,16 @@ export function DecodingText({
   const [isDecoded, setIsDecoded] = useState(false);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (!isInView) return;
+
+    if (reducedMotion) {
+      setDisplayText(text);
+      setIsDecoded(true);
+      return;
+    }
 
     const chars = text.split("");
     let currentIndex = 0;
@@ -65,7 +73,7 @@ export function DecodingText({
     }, delay);
 
     return () => clearTimeout(timeout);
-  }, [isInView, text, delay, speed]);
+  }, [isInView, text, delay, speed, reducedMotion]);
 
   return (
     <motion.span
@@ -75,7 +83,7 @@ export function DecodingText({
       animate={isInView ? { opacity: 1 } : { opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
-      {displayText || text.split("").map(() => DECODE_CHARS[Math.floor(Math.random() * DECODE_CHARS.length)]).join("")}
+      {displayText || (reducedMotion ? text : "") || text.split("").map(() => DECODE_CHARS[Math.floor(Math.random() * DECODE_CHARS.length)]).join("")}
     </motion.span>
   );
 }

@@ -17,7 +17,7 @@ interface ClickRipple {
   id: number;
 }
 
-export function useMousePhysics() {
+export function useMousePhysics(enabled = true) {
   const [mouse, setMouse] = useState<MouseState>({
     x: typeof window !== 'undefined' ? window.innerWidth / 2 : 0,
     y: typeof window !== 'undefined' ? window.innerHeight / 2 : 0,
@@ -35,6 +35,9 @@ export function useMousePhysics() {
   const moveTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
+    // Disabled (reduced motion): no listeners, so the surface stays at rest.
+    if (!enabled) return;
+
     const updatePointer = (clientX: number, clientY: number) => {
       const newVx = clientX - prevMouseRef.current.x;
       const newVy = clientY - prevMouseRef.current.y;
@@ -85,7 +88,7 @@ export function useMousePhysics() {
 
     const isInsideNav = (target: EventTarget | null) =>
       target instanceof Element &&
-      Boolean(target.closest('[aria-label="Showcase navigation"], [role="menu"]'));
+      Boolean(target.closest('[data-showcase-bar]'));
 
     const handleMouseMove = (e: MouseEvent) => {
       updatePointer(e.clientX, e.clientY);
@@ -124,7 +127,7 @@ export function useMousePhysics() {
         clearTimeout(moveTimeoutRef.current);
       }
     };
-  }, []);
+  }, [enabled]);
   
   const triggerRipple = useCallback((x: number, y: number) => {
     const newRipple: ClickRipple = {
